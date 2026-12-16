@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>WiFi Monitoring Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+<div class="sidebar">
+
+    <div class="brand">
+        <div class="brand-icon">
+            <i class="fas fa-wifi"></i>
+        </div>
+
+        <div>
+            <h2>WiFi Monitor</h2>
+            <small>NETWORK MANAGEMENT</small>
+        </div>
+    </div>
+
+    <div class="menu-title">MENU UTAMA</div>
+
+    <a href="/" class="menu-item active">
+        <i class="fas fa-house"></i>
+        Dashboard
+    </a>
+
+    <a href="#perangkat" class="menu-item">
+        <i class="fas fa-network-wired"></i>
+        Perangkat
+    </a>
+
+    <a href="#pelanggan" class="menu-item">
+        <i class="fas fa-users"></i>
+        Pelanggan
+    </a>
+
+    <div class="sidebar-bottom">
+        <div class="connection-box">
+            <span class="connection-dot"></span>
+            <div>
+                <strong>Monitoring Aktif</strong>
+                <small>TP-Link Router</small>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<div class="main-content">
+
+    <!-- HEADER -->
+
+    <header class="topbar">
+
+        <div>
+            <h1>Dashboard Monitoring</h1>
+            <p>Kelola jaringan dan pelanggan WiFi kamu.</p>
+        </div>
+
+        <div class="topbar-right">
+            <div class="admin-profile">
+                <div class="admin-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+
+                <div>
+                    <strong>Administrator</strong>
+                    <small>Network Admin</small>
+                </div>
+            </div>
+        </div>
+
+    </header>
+
+
+    <!-- RINGKASAN -->
+
+    <section class="summary-grid">
+
+        <div class="summary-card">
+
+            <div class="summary-top">
+                <div>
+                    <p>STATUS ROUTER</p>
+                    <h2 class="green-text">ONLINE</h2>
+                </div>
+
+                <div class="summary-icon navy-icon">
+                    <i class="fas fa-wifi"></i>
+                </div>
+            </div>
+
+            <div class="summary-footer">
+                <i class="fas fa-router"></i>
+                192.168.0.1
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-top">
+                <div>
+                    <p>PELANGGAN ONLINE</p>
+                    <h2>{{ pelanggan_online }}</h2>
+                </div>
+
+                <div class="summary-icon green-icon">
+                    <i class="fas fa-user-check"></i>
+                </div>
+            </div>
+
+            <div class="summary-footer">
+                Perangkat pelanggan terdeteksi
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-top">
+                <div>
+                    <p>TOTAL PELANGGAN</p>
+                    <h2>{{ pelanggan|length }}</h2>
+                </div>
+
+                <div class="summary-icon blue-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+            </div>
+
+            <div class="summary-footer">
+                Total data pelanggan terdaftar
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- PERANGKAT TERHUBUNG -->
+
+    <section class="content-card" id="perangkat">
+
+        <div class="section-header">
+
+            <div>
+                <h2>
+                    <i class="fas fa-network-wired"></i>
+                    Perangkat Terhubung
+                </h2>
+
+                <p>Daftar perangkat yang terdeteksi dalam jaringan.</p>
+            </div>
+
+            <span class="section-label">
+                LIVE MONITORING
+            </span>
+
+        </div>
+
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>NO</th>
+                        <th>NAMA PERANGKAT</th>
+                        <th>IP ADDRESS</th>
+                        <th>MAC ADDRESS</th>
+                        <th>PAKET</th>
+                        <th>STATUS</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for p in perangkat %}
+
+                    <tr>
+
+                        <td>{{ loop.index }}</td>
+
+                        <td class="name-cell">
+                            <i class="fas fa-desktop"></i>
+                            {{ p.nama }}
+                        </td>
+
+                        <td>{{ p.ip }}</td>
+
+                        <td class="mac-cell">{{ p.mac }}</td>
+
+                        <td>{{ p.paket }}</td>
+
+                        <td>
+
+                            {% if p.status == "ROUTER" %}
+
+                                <span class="status-badge router-badge">
+                                    <span class="status-dot"></span>
+                                    ROUTER
+                                </span>
+
+                            {% elif p.status == "ONLINE" %}
+
+                                <span class="status-badge active-badge">
+                                    <span class="status-dot"></span>
+                                    ONLINE
+                                </span>
+
+                            {% elif p.status == "OFFLINE" %}
+
+                                <span class="status-badge expired-badge">
+                                    <span class="status-dot"></span>
+                                    OFFLINE
+                                </span>
+
+                            {% elif p.status == "PERANGKAT ASING" %}
+
+                                <span class="status-badge expired-badge">
+                                    <span class="status-dot"></span>
+                                    PERANGKAT ASING
+                                </span>
+
+                            {% else %}
+
+                                <span class="status-badge expired-badge">
+                                    {{ p.status }}
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="6" class="empty-data">
+                            Tidak ada perangkat terdeteksi.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- DATA PELANGGAN -->
+
+    <section class="content-card" id="pelanggan">
+
+        <div class="section-header">
+
+            <div>
+                <h2>
+                    <i class="fas fa-users"></i>
+                    Data Pelanggan WiFi
+                </h2>
+
+                <p>Kelola informasi dan masa aktif pelanggan.</p>
+            </div>
+
+            <!-- TOMBOL TAMBAH PELANGGAN -->
+
+            <button type="button"
+                    class="add-button"
+                    onclick="bukaFormPelanggan()">
+
+                <i class="fas fa-plus"></i>
+                Tambah Pelanggan
+
+            </button>
+
+        </div>
+
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>NO</th>
+                        <th>NAMA</th>
+                        <th>IP ADDRESS</th>
+                        <th>MAC ADDRESS</th>
+                        <th>PAKET</th>
+                        <th>HARGA</th>
+                        <th>MASA AKTIF</th>
+                        <th>STATUS</th>
+                        <th>AKSI</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for p in pelanggan %}
+
+                    <tr>
+
+                        <td>{{ loop.index }}</td>
+
+                        <td class="name-cell">
+                            <i class="fas fa-user-circle"></i>
+                            {{ p.nama }}
+                        </td>
+
+                        <td>{{ p.ip }}</td>
+
+                        <td class="mac-cell">{{ p.mac }}</td>
+
+                        <td>
+                            <span class="package-label">
+                                {{ p.paket }}
+                            </span>
+                        </td>
+
+                        <td class="price-cell">
+                            Rp {{ "{:,}".format(
+                                p.harga or 0
+                            ).replace(",", ".") }}
+                        </td>
+
+                        <td class="date-cell">
+                            {{ p.mulai }}<br>
+                            <span>sampai</span><br>
+                            {{ p.berakhir }}
+                        </td>
+
+                        <td>
+
+                            {% if p.status == "Aktif" %}
+
+                                <span class="status-badge active-badge">
+                                    <span class="status-dot"></span>
+                                    AKTIF
+                                </span>
+
+                            {% elif p.status == "Expired" %}
+
+                                <span class="status-badge expired-badge">
+                                    <span class="status-dot"></span>
+                                    EXPIRED
+                                </span>
+
+                            {% else %}
+
+                                <span class="status-badge expired-badge">
+                                    {{ p.status }}
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            <form
+                                action="/hapus-pelanggan/{{ p.id }}"
+                                method="POST"
+                                onsubmit="return confirm('Yakin ingin menghapus pelanggan {{ p.nama }}?');"
+                            >
+
+                                <button type="submit" class="delete-button">
+                                    <i class="fas fa-trash"></i>
+                                    Hapus
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="9" class="empty-data">
+                            Belum ada data pelanggan.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+        WiFi Monitoring System &copy; 2026
+        <span>TP-Link Network Management</span>
+    </footer>
+
+
+    <!-- =====================================
+         POPUP TAMBAH PELANGGAN
+    ====================================== -->
+
+    <div class="modal-overlay" id="modalPelanggan">
+
+        <div class="modal-card">
+
+            <div class="modal-header">
+
+                <div>
+                    <h2>
+                        <i class="fas fa-user-plus"></i>
+                        Tambah Pelanggan WiFi
+                    </h2>
+
+                    <p>Masukkan informasi pelanggan baru.</p>
+                </div>
+
+                <button type="button"
+                        class="close-modal"
+                        onclick="tutupFormPelanggan()">
+
+                    &times;
+
+                </button>
+
+            </div>
+
+
+            <form action="/tambah-pelanggan" method="POST">
+
+                <div class="modal-form-grid">
+
+                    <div class="form-group">
+                        <label>Nama Pelanggan</label>
+
+                        <input type="text"
+                               name="nama"
+                               placeholder="Nama pelanggan"
+                               required>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label>IP Address</label>
+
+                        <input type="text"
+                               name="ip"
+                               placeholder="192.168.0.100"
+                               required>
+                    </div>
+
+
+                    <div class="form-group full-width">
+                        <label>MAC Address</label>
+
+                        <input type="text"
+                               name="mac"
+                               placeholder="00:41:0e:1c:46:3d"
+                               required>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label>Paket WiFi</label>
+
+                        <input type="text"
+                               name="paket"
+                               placeholder="Contoh: 10 Mbps"
+                               required>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label>Harga Paket (Rp)</label>
+
+                        <input type="number"
+                               name="harga"
+                               placeholder="100000"
+                               min="0"
+                               required>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label>Tanggal Mulai</label>
+
+                        <input type="date"
+                               name="mulai"
+                               required>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label>Tanggal Berakhir</label>
+
+                        <input type="date"
+                               name="berakhir"
+                               required>
+                    </div>
+
+                </div>
+
+
+                <div class="modal-actions">
+
+                    <button type="button"
+                            class="cancel-button"
+                            onclick="tutupFormPelanggan()">
+
+                        Batal
+
+                    </button>
+
+
+                    <button type="submit" class="save-button">
+
+                        <i class="fas fa-save"></i>
+                        Simpan Pelanggan
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+</div>
+
+
+<!-- JAVASCRIPT POPUP -->
+
+<script>
+
+function bukaFormPelanggan() {
+
+    document.getElementById("modalPelanggan").style.display = "flex";
+
+}
+
+function tutupFormPelanggan() {
+
+    document.getElementById("modalPelanggan").style.display = "none";
+
+}
+
+document.getElementById("modalPelanggan").addEventListener("click", function(event) {
+
+    if (event.target === this) {
+
+        tutupFormPelanggan();
+
+    }
+
+});
+
+</script>
+
+
+</body>
+</html>
